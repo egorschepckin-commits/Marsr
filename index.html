@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<title>Марс</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: #0b1020; color: #fff; }
+
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
+
+  /* ===== ОБЛОЖКА ===== */
+  #cover {
+    background: radial-gradient(circle at 50% 30%, #1a2a5e 0%, #0b1020 65%);
+  }
+  .planet {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff8a5c, #d94a1f 45%, #7a1e0a 100%);
+    box-shadow: 0 0 60px rgba(255,110,60,.5), inset -18px -14px 30px rgba(0,0,0,.5);
+    position: relative; margin-bottom: 28px;
+    animation: float 4s ease-in-out infinite;
+  }
+  .planet::after {
+    content: ''; position: absolute; left: -34px; top: 50%;
+    width: 218px; height: 16px; border-radius: 50%;
+    border: 4px solid rgba(255,180,140,.45);
+    transform: translateY(-50%) rotate(-18deg);
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  #cover h1 {
+    font-size: 44px; letter-spacing: 8px; font-weight: 800;
+    background: linear-gradient(90deg,#ffb37a,#ff5e3a,#ffb37a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 8px;
+  }
+  #cover p { color: #8b9bc0; font-size: 14px; letter-spacing: 3px; margin-bottom: 48px; }
+
+  .btn {
+    background: linear-gradient(135deg,#ff5e3a,#ff8a5c);
+    border: none; color: #fff; font-size: 17px; font-weight: 700;
+    padding: 16px 46px; border-radius: 40px; cursor: pointer;
+    box-shadow: 0 8px 28px rgba(255,94,58,.45);
+    transition: transform .15s ease, box-shadow .15s ease;
+    letter-spacing: 1px;
+  }
+  .btn:active { transform: scale(.96); box-shadow: 0 4px 14px rgba(255,94,58,.4); }
+
+  /* ===== ВХОД ===== */
+  #login { background: linear-gradient(160deg,#111a33,#0b1020); }
+  .logo-small {
+    font-size: 26px; font-weight: 800; letter-spacing: 6px;
+    background: linear-gradient(90deg,#ffb37a,#ff5e3a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 36px;
+  }
+  .field { width: 100%; max-width: 340px; margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; color: #8b9bc0; margin-bottom: 6px; letter-spacing: 1px; }
+  .field input {
+    width: 100%; padding: 15px 18px; border-radius: 14px;
+    border: 1.5px solid #24325a; background: #0e1630; color: #fff;
+    font-size: 16px; outline: none; transition: border-color .2s;
+  }
+  .field input:focus { border-color: #ff5e3a; }
+  .hint { color: #5a6a8c; font-size: 12px; margin: -8px 0 22px; text-align: center; }
+  #loginForm { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+  #loginForm .btn { width: 100%; padding: 16px; }
+
+  /* ===== ГЛАВНЫЙ ЭКРАН ===== */
+  #home { background: #0b1020; justify-content: flex-start; padding-top: 0; }
+  .topbar {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 20px; border-bottom: 1px solid #1a2440;
+  }
+  .topbar h2 { font-size: 20px; letter-spacing: 4px; color: #ff8a5c; }
+  .logout {
+    background: #16203c; border: 1px solid #2a3a66; color: #8b9bc0;
+    padding: 8px 16px; border-radius: 20px; font-size: 13px; cursor: pointer;
+  }
+  .content { padding: 24px 20px; width: 100%; color: #8b9bc0; }
+  .content h3 { color: #fff; margin-bottom: 8px; font-size: 18px; }
+  .card {
+    background: #121c38; border: 1px solid #1f2c50;
+    border-radius: 16px; padding: 20px; margin-top: 18px;
+  }
+  .card p { font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ОБЛОЖКА -->
+<div id="cover" class="screen">
+  <div class="planet"></div>
+  <h1>МАРС</h1>
+  <p>ЛИЧНЫЙ ДНЕВНИК</p>
+  <button class="btn" onclick="showScreen('login')">ВОЙТИ</button>
+</div>
+
+<!-- ВХОД -->
+<div id="login" class="screen hidden">
+  <div class="logo-small">МАРС</div>
+  <form id="loginForm" onsubmit="return doLogin(event)">
+    <div class="field">
+      <label>ЛОГИН</label>
+      <input type="text" id="user" placeholder="Введите логин" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>ПАРОЛЬ</label>
+      <input type="password" id="pass" placeholder="Введите пароль">
+    </div>
+    <div class="hint">Любой логин и пароль подойдут 🙂</div>
+    <button type="submit" class="btn">ВОЙТИ</button>
+  </form>
+</div>
+
+<!-- ГЛАВНЫЙ ЭКРАН -->
+<div id="home" class="screen hidden">
+  <div class="topbar">
+    <h2>МАРС</h2>
+    <button class="logout" onclick="logout()">Выйти</button>
+  </div>
+  <div class="content">
+    <h3 id="greeting">Добро пожаловать!</h3>
+    <div class="card">
+      <p>Здесь будет твой дневник: заметки, даты, поиск. Пока это заглушка — скажи, что добавить, и я сделаю.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function doLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('user').value.trim();
+    const pass = document.getElementById('pass').value.trim();
+    if (!user || !pass) {
+      alert('Впиши логин и пароль (любые) 🙂');
+      return false;
+    }
+    document.getElementById('greeting').textContent = 'Привет, ' + user + '!';
+    showScreen('home');
+    return false;
+  }
+
+  function logout() {
+    document.getElementById('user').value = '';
+    document.getElementById('pass').value = '';
+    showScreen('cover');
+  }
+</script>
+</body>
+</html>
